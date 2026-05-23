@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vườn ươm hạnh phúc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,600;1,500&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root { --cyber-cyan: #00f2ff; --gold-text: #f1c40f; --bg-dark: #000; --nature-green: #7cfc00; }
+        body { background: var(--bg-dark); color: #e0e0e0; font-family: 'Roboto', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+
+        /* Navigation */
+        .nav-tabs { background: #000; border: none; padding: 5px 10px 0; border-bottom: 2px solid #1a1a1a; position: sticky; top: 0; z-index: 1000; }
+        .nav-link { color: #666; border: none !important; font-weight: bold; text-transform: uppercase; font-size: 0.8rem; padding: 12px 20px; font-family: 'Orbitron', sans-serif; }
+        .nav-link.active { background: var(--cyber-cyan) !important; color: #000 !important; box-shadow: 0 -5px 20px rgba(0, 242, 255, 0.4); }
+
+        /* Workspace */
+        .main-wrapper { display: flex; flex-direction: row; height: calc(100vh - 55px); }
+        .sidebar { width: 340px; background: #111; padding: 20px; overflow-y: auto; border-right: 1px solid #222; flex-shrink: 0; }
+        .preview-area { flex-grow: 1; background: #000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        #previewImg { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 0 50px rgba(0,0,0,0.9); border-radius: 8px; border: 1px solid #333; }
+
+        .group-label { color: var(--cyber-cyan); font-weight: bold; text-transform: uppercase; font-size: 0.75rem; margin-top: 15px; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; letter-spacing: 1px; }
+        .form-control { background: #1a1a1a; border: 1px solid #333; color: white; font-size: 0.85rem; margin-bottom: 10px; }
+        label { font-size: 0.7rem; color: #888; display: block; margin-bottom: 3px; }
+        input[type=range] { width: 100%; accent-color: var(--cyber-cyan); margin-bottom: 12px; }
+
+        .btn-action { font-weight: bold; padding: 12px; border-radius: 4px; border: none; width: 100%; margin-top: 10px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+        .btn-garden { background: linear-gradient(45deg, #0066ff, var(--cyber-cyan)); color: #fff; }
+        .btn-save { background: #222; color: #888; }
+
+        /* VƯỜN ƯƠM */
+        .garden-container { padding: 40px; min-height: 100%; }
+        .garden-header-box { border: 1px solid rgba(0, 242, 255, 0.3); border-radius: 15px; padding: 30px; margin-bottom: 30px; background: rgba(0, 242, 255, 0.03); box-shadow: 0 0 20px rgba(0, 242, 255, 0.1); }
+        .garden-stats h2 { font-family: 'Orbitron', sans-serif; color: var(--cyber-cyan); text-shadow: 0 0 15px var(--cyber-cyan); letter-spacing: 2px; }
+        .garden-divider { height: 2px; background: linear-gradient(90deg, transparent, var(--cyber-cyan), transparent); margin: 20px auto 40px; width: 80%; box-shadow: 0 0 15px var(--cyber-cyan); }
+
+        .garden-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 60px 20px; justify-items: center; }
+        
+        /* HIỆU CHỈNH XÓA KHUNG VÀ HÀO QUANG TỎA TRÒN */
+        .tech-node { width: 180px; position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: 0.3s; padding-top: 20px; }
+        
+        .tech-node::before {
+            content: ''; position: absolute; top: 30px; width: 130px; height: 130px;
+            background: radial-gradient(circle, rgba(0, 242, 255, 0.4) 0%, rgba(0, 242, 255, 0) 70%);
+            border-radius: 50%; z-index: 0; filter: blur(15px); opacity: 0; transition: 0.8s;
+        }
+        .tech-node:hover::before { opacity: 1; transform: scale(1.4); }
+        .placeholder-node::before { background: radial-gradient(circle, rgba(124, 252, 0, 0.3) 0%, rgba(124, 252, 0, 0) 70%); }
+
+        .mam-xanh-img { width: 110px; height: 110px; object-fit: contain; position: relative; z-index: 1; transition: 0.5s; }
+
+        /* HIỆU ỨNG CÂY LỚN DẦN (ORGANIC GROWTH) */
+        @keyframes slowGrowth {
+            0% { transform: scale(0) translateY(50px); opacity: 0; filter: brightness(0.5) blur(5px); }
+            40% { transform: scale(0.3, 1.2) translateY(-10px); opacity: 1; filter: brightness(0.8) blur(2px); }
+            70% { transform: scale(1.1, 0.9) translateY(5px); filter: brightness(1) blur(0); }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* Nhịp thở ánh sáng Neon */
+        @keyframes neonPulse {
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(0, 242, 255, 0.5)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 35px rgba(0, 242, 255, 0.9)); transform: scale(1.03); }
+        }
+
+        .growing-anim { animation: slowGrowth 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; transform-origin: bottom center; }
+        .growing-anim::before { animation: fadeIn 2s forwards 1s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .tech-node:not(.placeholder-node) .mam-xanh-img { animation: neonPulse 4s infinite ease-in-out 2.5s; }
+        .tech-node:hover .mam-xanh-img { transform: scale(1.2) translateY(-15px); filter: drop-shadow(0 0 40px var(--cyber-cyan)) !important; }
+
+        .node-name { margin-top: 15px; font-weight: 700; color: #fff; text-align: center; font-size: 0.9rem; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; z-index: 2; }
+        .node-role { font-size: 0.75rem; color: var(--gold-text); font-style: italic; position: relative; z-index: 2; }
+
+        #loading { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        #modalImg { max-width: 95%; max-height: 95vh; object-fit: contain; border: 1px solid var(--cyber-cyan); box-shadow: 0 0 50px rgba(0, 242, 255, 0.5); }
+    </style>
+</head>
+<body>
+
+<div id="loading">
+    <div class="spinner-border text-info" style="width: 4rem; height: 4rem;"></div>
+    <div class="mt-4 text-info fw-bold" style="font-family: 'Orbitron';">ĐANG GIEO THÔNG ĐIỆP...</div>
+</div>
+
+<ul class="nav nav-tabs" id="myTab">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#edit-pane">Tạo Thông Điệp</button></li>
+    <li class="nav-item"><button class="nav-link" id="garden-tab-btn" data-bs-toggle="tab" data-bs-target="#garden-pane">Vườn Thông Điệp</button></li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="edit-pane">
+        <div class="main-wrapper">
+            <div class="sidebar">
+                <div class="group-label">1. Người Gửi</div>
+                <input type="text" id="inpSender" class="form-control" placeholder="Họ tên người gửi">
+                <input type="text" id="inpSenderRole" class="form-control" placeholder="Xưng hô">
+                <div class="group-label">2. Người Nhận</div>
+                <input type="text" id="inpReceiver" class="form-control" placeholder="Họ tên người nhận">
+                <input type="text" id="inpReceiverRole" class="form-control" placeholder="Xưng hô">
+                <div class="group-label">3. Thông tin chung</div>
+                <input type="text" id="inpProvince" class="form-control" placeholder="Địa phương">
+                <textarea id="inpMessage" class="form-control" rows="5" placeholder="Nhập lời yêu thương..."></textarea>
+                <div class="group-label">4. Hiệu chỉnh thẩm mỹ</div>
+                <label>Cỡ chữ lời nhắn:</label><input type="range" id="msgSize" min="20" max="80" value="38">
+                <label>Độ rộng lời nhắn:</label><input type="range" id="msgWidth" min="300" max="1000" value="750">
+                <label>Vị trí dọc lời nhắn:</label><input type="range" id="msgY" min="-200" max="300" value="0">
+                <label>Cỡ chữ thông tin:</label><input type="range" id="infoSize" min="20" max="50" value="28">
+                <button onclick="addToGarden()" class="btn-action btn-garden">Gieo thông điệp</button>
+                <button onclick="downloadImage()" class="btn-action btn-save">Lưu về máy</button>
+            </div>
+            <div class="preview-area"><img id="previewImg" src=""></div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="garden-pane">
+        <div class="garden-container text-center">
+            <div class="garden-header-box">
+                <div class="garden-stats">
+                    <h2>VƯỜN ƯƠM MẦM HẠNH PHÚC</h2>
+                    <div style="font-family: 'Orbitron'; color: #555; font-size: 0.7rem; margin-top: 5px;">HÀNH TRÌNH VIỆT NAM</div>
+                    <div class="mt-3">
+                        <span style="color: #888;">Hiện có </span>
+                        <b id="treeCount" style="font-size: 3rem; color: #fff; text-shadow: 0 0 15px var(--cyber-cyan);">0</b> 
+                        <span style="color: var(--cyber-cyan);"> mầm xanh</span>
+                    </div>
+                </div>
+            </div>
+            <div class="garden-divider"></div>
+            <div class="garden-grid" id="gardenGrid"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="treeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content bg-black">
+            <div class="modal-body p-0 d-flex align-items-center justify-content-center" data-bs-dismiss="modal" style="cursor: pointer;">
+                <img id="modalImg" src="">
+            </div>
+        </div>
+    </div>
+</div>
+
+<canvas id="mainCanvas" style="display:none;"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+function disableF12(e) {
+    if (e.keyCode == 123 || 
+        (e.ctrlKey && e.shiftKey && e.keyCode == 73) || 
+        (e.ctrlKey && e.shiftKey && e.keyCode == 74) || 
+        (e.ctrlKey && e.keyCode == 85)) {
+        return false;
+    }
+}
+
+
+document.addEventListener('contextmenu', event => event.preventDefault());    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwakP0SYWekj3vSw5ZcqXlD1f1uKC7O4YoBEBP3ccn-DexIZCpavISl2GQi9DHDQwUa8w/exec"; 
+    const BG_URL = "https://lh3.googleusercontent.com/d/1DCxvkAGbKZbtvlwEwXcIyJi5GRtwarHJ";
+    const LOGO_CAY = "https://lh3.googleusercontent.com/d/1ldUHvwfetBt1tg91OQO7xRErkOJYJoGX";
+    const LOGO_MAM_NON = "https://lh3.googleusercontent.com/d/1zcRCXTCYL5vRzo5TLbT2tux81ISCFrFt";
+
+    let gardenData = []; 
+    let renderedSet = new Set();
+    let lastTotal = 0;
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    const previewImg = document.getElementById('previewImg');
+    let bgImg = new Image();
+
+    window.onload = () => {
+        bgImg.crossOrigin = "anonymous";
+        bgImg.src = BG_URL;
+        bgImg.onload = () => { canvas.width = bgImg.width; canvas.height = bgImg.height; update(); };
+        initLoadData();
+        setInterval(autoSyncData, 8000); 
+    };
+
+    function update() {
+        if(!bgImg.complete) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bgImg, 0, 0);
+        drawProjectContent();
+        previewImg.src = canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+   function drawProjectContent() {
+    
+    const sender = document.getElementById('inpSender').value || "Người gửi";
+    const sRole = document.getElementById('inpSenderRole').value || "";
+    const receiver = document.getElementById('inpReceiver').value || "Người nhận";
+    const rRole = document.getElementById('inpReceiverRole').value || "";
+    const province = document.getElementById('inpProvince').value || "Ninh Bình";
+    const message = document.getElementById('inpMessage').value || "Nhập lời yêu thương...";
+    
+    const infoSize = parseInt(document.getElementById('infoSize').value);
+    const msgSize = parseInt(document.getElementById('msgSize').value);
+    const msgWidth = parseInt(document.getElementById('msgWidth').value);
+    const msgYAdjust = parseInt(document.getElementById('msgY').value);
+
+    const mainColor = "#1a252f"; 
+    const subColor = "#95a5a6";  
+
+    
+    ctx.textAlign = "center"; 
+    const senderX = 450; // Trục riêng cho người gửi
+    ctx.fillStyle = mainColor;
+    ctx.font = `600 ${infoSize}px 'EB Garamond'`;
+    ctx.fillText(sender, senderX, 445); 
+    
+    ctx.fillStyle = subColor;
+    ctx.font = `italic 400 ${infoSize*0.65}px 'Montserrat'`; 
+    
+    ctx.fillText(sRole, senderX, 445 + (infoSize * 0.9)); 
+
+    
+    const receiverX = 450; 
+    ctx.fillStyle = mainColor;
+    ctx.font = `600 ${infoSize}px 'EB Garamond'`;
+    ctx.fillText(receiver, receiverX, 590);
+    
+    ctx.fillStyle = subColor;
+    ctx.font = `italic 400 ${infoSize*0.65}px 'Montserrat'`;
+    // Tăng khoảng cách dòng dưới (590 + infoSize * 1.0) để chữ thoáng hơn
+    ctx.fillText(rRole, receiverX, 590 + (infoSize * 1.0));
+
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = mainColor;
+    ctx.font = `600 ${infoSize}px 'EB Garamond'`;
+    ctx.fillText(province, 460, 740); 
+
+    
+    const msgX = 705; 
+    const msgY = 450 + msgYAdjust;
+    ctx.textAlign = "left";
+    
+    ctx.fillStyle = "#d4af37"; 
+    ctx.font = `bold ${msgSize * 2.5}px serif`;
+    ctx.fillText("“", msgX - 55, msgY + 20);
+
+    ctx.fillStyle = "#05321e"; 
+    ctx.font = `${msgSize}px 'Dancing Script'`;
+    const lines = wrapText(ctx, message, msgX, msgY, msgWidth, msgSize * 1.4);
+    
+    if(lines.length > 0) {
+        const lastLineY = msgY + ((lines.length - 1) * msgSize * 1.4);
+        const lastLineWidth = ctx.measureText(lines[lines.length-1]).width;
+        ctx.fillStyle = "#d4af37";
+        ctx.font = `bold ${msgSize * 2.5}px serif`;
+        ctx.fillText("”", msgX + lastLineWidth + 10, lastLineY + 50);
+    }
+}
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight) {
+        let words = text.split(' '), line = '', lines = [];
+        for (let n = 0; n < words.length; n++) {
+            let testLine = line + words[n] + ' ';
+            if (context.measureText(testLine).width > maxWidth && n > 0) {
+                lines.push(line); line = words[n] + ' ';
+            } else { line = testLine; }
+        }
+        lines.push(line);
+        lines.forEach((l, i) => context.fillText(l, x, y + (i * lineHeight)));
+        return lines;
+    }
+
+    async function initLoadData() {
+        try {
+            const res = await fetch(GOOGLE_SCRIPT_URL);
+            const data = await res.json();
+            gardenData = data.items.slice().reverse();
+            lastTotal = data.total;
+            document.getElementById('treeCount').innerText = lastTotal;
+            renderGarden();
+        } catch (e) { console.error("Lỗi tải dữ liệu", e); }
+    }
+
+    function renderGarden() {
+        const grid = document.getElementById('gardenGrid');
+        if(!grid) return;
+        grid.innerHTML = "";
+
+        gardenData.forEach((item, index) => {
+            const div = document.createElement('div');
+            let isFirstRender = !renderedSet.has(item.imgData);
+            if(isFirstRender) renderedSet.add(item.imgData);
+            div.className = isFirstRender ? "tech-node growing-anim" : "tech-node";
+            div.style.animationDelay = `${index * 0.3}s`;
+            div.innerHTML = `<img src="${LOGO_CAY}" class="mam-xanh-img"><div class="node-name">${item.hoten}</div><div class="node-role">Từ: ${item.donvi || 'Ẩn danh'}</div>`;
+            div.onclick = () => { document.getElementById('modalImg').src = item.imgData; new bootstrap.Modal(document.getElementById('treeModal')).show(); };
+            grid.appendChild(div);
+        });
+
+        const targetTotal = 140; 
+        const placeholdersNeeded = Math.max(0, targetTotal - gardenData.length);
+        for(let i=0; i < placeholdersNeeded; i++) {
+            const pDiv = document.createElement('div');
+            pDiv.className = "tech-node placeholder-node";
+            pDiv.innerHTML = `<img src="${LOGO_MAM_NON}" class="mam-xanh-img"><div class="node-name" style="color:#444">Đang chờ...</div><div class="node-role">Sắp gieo mầm</div>`;
+            grid.appendChild(pDiv);
+        }
+    }
+
+    async function addToGarden() {
+        const sender = document.getElementById('inpSender').value;
+        const receiver = document.getElementById('inpReceiver').value;
+        if(!sender || !receiver) return alert("Vui lòng nhập đầy đủ tên!");
+        document.getElementById('loading').style.display = 'flex';
+        const imgData = canvas.toDataURL('image/jpeg', 0.85);
+        const newItem = { hoten: receiver, donvi: sender, imgData: imgData, tinh: document.getElementById('inpProvince').value, thongdiep: document.getElementById('inpMessage').value };
+        fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(newItem) });
+        gardenData.unshift(newItem); 
+        renderGarden();
+        setTimeout(() => { document.getElementById('loading').style.display = 'none'; document.getElementById('garden-tab-btn').click(); }, 1500);
+    }
+
+    async function autoSyncData() {
+        try {
+            const res = await fetch(GOOGLE_SCRIPT_URL);
+            const data = await res.json();
+            if (parseInt(data.total) !== lastTotal) {
+                lastTotal = data.total;
+                document.getElementById('treeCount').innerText = lastTotal;
+                gardenData = data.items.slice().reverse();
+                renderGarden();
+            }
+        } catch (e) {}
+    }
+
+    function downloadImage() {
+        const link = document.createElement('a');
+        link.download = `ThongDiep_${Date.now()}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        link.click();
+    }
+    document.querySelectorAll('input, textarea').forEach(el => el.oninput = update);
+
+</script>
+</body>
+<body oncontextmenu="return false;" onkeydown="return disableF12(event);">
+</html>
